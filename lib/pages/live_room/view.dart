@@ -229,10 +229,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         }
         plPlayerController.showDanmaku = true;
       }
-    } else if (state == .paused) {
-      _liveRoomController
-        ..cancelLiveTimer()
-        ..closeLiveMsg();
+        } else if (state == .paused) {
+      _liveRoomController.cancelLiveTimer();
       plPlayerController
         ..showDanmaku = false
         ..danmakuController?.clear();
