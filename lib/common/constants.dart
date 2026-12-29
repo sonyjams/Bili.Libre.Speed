@@ -1,6 +1,6 @@
 abstract final class Constants {
   static const appName = 'PiliBro';
-  static const sourceCodeUrl = 'https://github.com/ucxn/Bili.Libre.Speed';
+  static const sourceCodeUrl = 'https://github.com/sonyjams/Bili.Libre.Speed';
 
   static const baseHeaders = {
     // 'referer': HttpString.baseUrl,
