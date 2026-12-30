@@ -6,7 +6,7 @@ import re
 import subprocess
 
 tag = os.environ["TAG"]
-repo = "ucxn/Bili.Libre.Speed"
+repo = os.environ.get("GH_REPO") or "ucxn/Bili.Libre.Speed"
 tag_url = quote(tag, safe="")
 assets = []
 
