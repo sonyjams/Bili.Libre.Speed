@@ -38,7 +38,7 @@ jobs:
     name: 检查发布条件
     runs-on: ${{ inputs.use_local_7940hx && 'self-hosted' || 'ubuntu-latest' }}
     outputs:
-      is_release: ${{ inputs.tag != '' && inputs.build_android && inputs.build_win_x64 && inputs.build_win_x64_portable }}
+      is_release: ${{ inputs.tag != '' }}
       publish_epoch: ${{ steps.clock.outputs.publish_epoch }}
       mac_ts: ${{ steps.clock.outputs.mac_ts }}
       ios_ts: ${{ steps.clock.outputs.ios_ts }}
@@ -562,7 +562,7 @@ jobs:
         !cancelled() &&
         needs.validate.outputs.is_release == 'true' &&
         needs.android.result == 'success' &&
-        needs.win_x64.result == 'success' &&
+        (!inputs.build_win_x64 && !inputs.build_win_x64_portable || needs.win_x64.result == 'success') &&
         (!inputs.build_ios || needs.ios_arm.result == 'success' || needs.ios_intel_fallback.result == 'success') &&
         (!inputs.build_mac || needs.mac_arm.result == 'success' || needs.mac_fallback.result == 'success') &&
         (!inputs.build_linux_x64 || needs.linux_x64.result == 'success') &&
@@ -625,7 +625,9 @@ jobs:
               return subprocess.run(["gh", "release", *args], input=stdin, stdout=subprocess.PIPE, check=True, encoding="utf-8").stdout
 
           tags = json.loads(gh("list", "--exclude-drafts", "--limit", "5", "--json", "tagName"))
-          prev = next(t["tagName"] for t in tags if t["tagName"] != os.environ["TAG"])
+          prev = next((t["tagName"] for t in tags if t["tagName"] != os.environ["TAG"]), None)
+          if not prev:
+              raise SystemExit(0)
           body = json.loads(gh("view", prev, "--json", "body"))["body"].replace("\r\n", "\n")
           head, _, tail = body.partition('<div align="center">')
           # 折叠的旧版引用只留【tag】行
